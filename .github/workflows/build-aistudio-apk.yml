@@ -76,13 +76,13 @@ jobs:
           printf 'org.gradle.jvmargs=-Xmx4g -XX:MaxMetaspaceSize=1g -Dfile.encoding=UTF-8\norg.gradle.daemon=false\norg.gradle.parallel=false\nandroid.useAndroidX=true\n' >> "$P/gradle.properties"
           echo "--- gradle.properties after ---"
           cat "$P/gradle.properties"
-      - name: Build debug APK
+      - name: Build release APK
         run: |
           cd offline-ai-studio
-          "$GRADLE_BIN" :app:assembleDebug --stacktrace
+          "$GRADLE_BIN" :app:assembleRelease --stacktrace
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ai-studio-debug-apk
-          path: offline-ai-studio/app/build/outputs/apk/debug/app-debug.apk
+          name: ai-studio-release-apk
+          path: offline-ai-studio/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
