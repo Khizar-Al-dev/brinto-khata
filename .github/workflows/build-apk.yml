@@ -76,6 +76,8 @@ jobs:
           from pathlib import Path
           proj = Path("brinto-khata-android")
           for f in proj.rglob("*.kt"):
+              if f.name == "CustomerPhoto.kt":
+                  continue
               t = f.read_text()
               orig = t
               t = t.replace("import androidx.compose.ui.graphics.ImageBitmap", "import android.graphics.Bitmap")
