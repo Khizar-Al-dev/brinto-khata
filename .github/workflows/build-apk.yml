@@ -21,7 +21,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Unzip project
         run: |
-          unzip -o brinto-khata-v172.zip -d brinto-khata-android
+          unzip -o brinto-khata-v173.zip -d brinto-khata-android
           ls brinto-khata-android
       - name: Set up JDK 17
         uses: actions/setup-java@v4
@@ -72,17 +72,17 @@ jobs:
         run: |
           "$GRADLE_BIN" :app:assembleDebug --stacktrace --no-daemon
           ls -lh app/build/outputs/apk/debug/
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/BrintoKhata-v1.7.2-debug.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/BrintoKhata-v1.7.3-debug.apk"
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: BrintoKhata-debug-apk
-          path: BrintoKhata-v1.7.2-debug.apk
+          path: BrintoKhata-v1.7.3-debug.apk
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.7.2
-          name: "Brinto Khata v1.7.2"
+          tag_name: v1.7.3
+          name: "Brinto Khata v1.7.3"
           body: |
-            Brinto Khata v1.7.2. Debug APK, install over previous version.
-          files: BrintoKhata-v1.7.2-debug.apk
+            Brinto Khata v1.7.3 — Ultra-detailed Google Satellite Hybrid map (zoom up to 20.5) + clean single-line Directions showing your live location and customer with zero extra/zigzag lines.
+          files: BrintoKhata-v1.7.3-debug.apk
