@@ -38,41 +38,30 @@ jobs:
       - name: Patch Compose Compiler plugin
         working-directory: brinto-khata-android
         run: |
-          echo "=== app/build.gradle.kts ==="; cat app/build.gradle.kts
-          echo "=== root build.gradle.kts ==="; cat build.gradle.kts || true
-          echo "=== gradle/libs.versions.toml ==="; cat gradle/libs.versions.toml || true
           python3 - <<'PY'
           import re, pathlib
+          root = pathlib.Path("build.gradle.kts")
           app = pathlib.Path("app/build.gradle.kts")
-          text = app.read_text()
-          if "org.jetbrains.kotlin.plugin.compose" in text:
-              print("compose plugin already present")
-          else:
-              version = None
-              toml = pathlib.Path("gradle/libs.versions.toml")
-              if toml.exists():
-                  m = re.search(r'(?m)^kotlin\s*=\s*"([^"]+)"', toml.read_text())
-                  if m:
-                      version = m.group(1)
-              if not version:
-                  root = pathlib.Path("build.gradle.kts")
-                  if root.exists():
-                      m = re.search(r'kotlin[^"\n]*version\s*"([^"]+)"', root.read_text())
-                      if m:
-                          version = m.group(1)
-              print("kotlin version:", version)
-              plugin_line = '    id("org.jetbrains.kotlin.plugin.compose")'
-              if version:
-                  plugin_line += ' version "' + version + '"'
-              plugin_line += "\n"
-              m = re.search(r'(?m)^plugins\s*\{\s*\n', text)
-              if m:
-                  text = text[:m.end()] + plugin_line + text[m.end():]
-              else:
-                  text = "plugins {\n" + plugin_line + "}\n\n" + text
-              app.write_text(text)
-          print("=== patched app/build.gradle.kts head ===")
-          print("\n".join(app.read_text().splitlines()[:20]))
+          root_text = root.read_text()
+          app_text = app.read_text()
+          m = re.search(r'org\.jetbrains\.kotlin\.android"\)\s*version\s*"([^"]+)"', root_text)
+          version = m.group(1) if m else "2.0.20"
+          print("kotlin version:", version)
+          if "org.jetbrains.kotlin.plugin.compose" not in root_text:
+              line = '    id("org.jetbrains.kotlin.plugin.compose") version "' + version + '" apply false\n'
+              m2 = re.search(r'(?m)^plugins\s*\{\s*\n', root_text)
+              root_text = root_text[:m2.end()] + line + root_text[m2.end():]
+              root.write_text(root_text)
+          if "org.jetbrains.kotlin.plugin.compose" not in app_text:
+              line = '    id("org.jetbrains.kotlin.plugin.compose")\n'
+              m3 = re.search(r'(?m)^plugins\s*\{\s*\n', app_text)
+              app_text = app_text[:m3.end()] + line + app_text[m3.end():]
+          app_text = re.sub(r'\n\s*composeOptions\s*\{[^}]*\}', '', app_text)
+          app.write_text(app_text)
+          print("=== root build.gradle.kts ===")
+          print(root.read_text())
+          print("=== app/build.gradle.kts head ===")
+          print("\n".join(app.read_text().splitlines()[:40]))
           PY
       - name: Build debug APK
         working-directory: brinto-khata-android
