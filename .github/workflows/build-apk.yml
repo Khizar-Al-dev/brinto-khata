@@ -35,18 +35,6 @@ jobs:
           GRADLE_BIN=$(echo /tmp/gradle-*/bin/gradle)
           echo "GRADLE_BIN=$GRADLE_BIN" >> "$GITHUB_ENV"
           "$GRADLE_BIN" --version
-      - name: Patch Compose Compiler plugin
-        working-directory: brinto-khata-android
-        run: |
-          if ! grep -q "composeCompiler" app/build.gradle.kts; then
-            cat >> app/build.gradle.kts <<'EOF'
-
-          composeCompiler {
-              enableStrongSkippingMode = true
-          }
-          EOF
-          fi
-          grep -n "composeCompiler" -A 3 app/build.gradle.kts || true
       - name: Build debug APK
         working-directory: brinto-khata-android
         run: |
