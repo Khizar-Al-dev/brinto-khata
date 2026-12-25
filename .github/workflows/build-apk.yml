@@ -144,9 +144,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK_PATH="brinto-khata-android/app/build/outputs/apk/debug/app-debug.apk"
-          cp "$APK_PATH" BrintoKhata-v1.5.0-debug.apk
-          gh release delete latest --yes || true
-          gh release create latest BrintoKhata-v1.5.0-debug.apk \
-            --title "Brinto Khata v1.5.0 (3D Satellite Map)" \
-            --notes "3D Satellite View map, GPS customer location capture, shortest blue guided route, and offline map caching." \
+          cp "$APK_PATH" BrintoKhata-v1.6.0-debug.apk
+          gh release delete v1.6.0 --yes || true
+          gh release create v1.6.0 BrintoKhata-v1.6.0-debug.apk \
+            --title "Brinto Khata v1.6.0 (Satellite + Names + Live GPS + Call/WhatsApp)" \
+            --notes "Real Esri Satellite with Google-Maps-style road/area/POI labels, always-on live GPS, Directions progress, clickable location, and Call/WhatsApp pill buttons." \
             --latest
