@@ -35,6 +35,45 @@ jobs:
           GRADLE_BIN=$(echo /tmp/gradle-*/bin/gradle)
           echo "GRADLE_BIN=$GRADLE_BIN" >> "$GITHUB_ENV"
           "$GRADLE_BIN" --version
+      - name: Patch Compose Compiler plugin
+        working-directory: brinto-khata-android
+        run: |
+          echo "=== app/build.gradle.kts ==="; cat app/build.gradle.kts
+          echo "=== root build.gradle.kts ==="; cat build.gradle.kts || true
+          echo "=== gradle/libs.versions.toml ==="; cat gradle/libs.versions.toml || true
+          python3 - <<'PY'
+          import re, pathlib
+          app = pathlib.Path("app/build.gradle.kts")
+          text = app.read_text()
+          if "org.jetbrains.kotlin.plugin.compose" in text:
+              print("compose plugin already present")
+          else:
+              version = None
+              toml = pathlib.Path("gradle/libs.versions.toml")
+              if toml.exists():
+                  m = re.search(r'(?m)^kotlin\s*=\s*"([^"]+)"', toml.read_text())
+                  if m:
+                      version = m.group(1)
+              if not version:
+                  root = pathlib.Path("build.gradle.kts")
+                  if root.exists():
+                      m = re.search(r'kotlin[^"\n]*version\s*"([^"]+)"', root.read_text())
+                      if m:
+                          version = m.group(1)
+              print("kotlin version:", version)
+              plugin_line = '    id("org.jetbrains.kotlin.plugin.compose")'
+              if version:
+                  plugin_line += ' version "' + version + '"'
+              plugin_line += "\n"
+              m = re.search(r'(?m)^plugins\s*\{\s*\n', text)
+              if m:
+                  text = text[:m.end()] + plugin_line + text[m.end():]
+              else:
+                  text = "plugins {\n" + plugin_line + "}\n\n" + text
+              app.write_text(text)
+          print("=== patched app/build.gradle.kts head ===")
+          print("\n".join(app.read_text().splitlines()[:20]))
+          PY
       - name: Build debug APK
         working-directory: brinto-khata-android
         run: |
