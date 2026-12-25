@@ -144,9 +144,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           APK_PATH="brinto-khata-android/app/build/outputs/apk/debug/app-debug.apk"
-          cp "$APK_PATH" BrintoKhata-v1.7.0-debug.apk
-          gh release delete v1.7.0 --yes || true
-          gh release create v1.7.0 BrintoKhata-v1.7.0-debug.apk \
-            --title "Brinto Khata v1.7.0 (Natural Satellite + 1-Finger Pan + Animated Avatar)" \
-            --notes "Pure natural Esri satellite colors with crisp labels, smooth one-finger map panning, offline GPS lock, Directions, Call/WhatsApp buttons, and automatic animated default customer avatar." \
+          cp "$APK_PATH" BrintoKhata-v1.7.1-debug.apk
+          gh release delete v1.7.1 --yes || true
+          gh release create v1.7.1 BrintoKhata-v1.7.1-debug.apk \
+            --title "Brinto Khata v1.7.1 (Fixed Map Data Error + Natural Satellite)" \
+            --notes "Fixed 'Map data not yet available' error in Pakistan by capping Esri World Imagery maxzoom at 18 (z=19 returned blank grey tiles)." \
             --latest
