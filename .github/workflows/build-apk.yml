@@ -57,6 +57,10 @@ jobs:
               m3 = re.search(r'(?m)^plugins\s*\{\s*\n', app_text)
               app_text = app_text[:m3.end()] + line + app_text[m3.end():]
           app_text = re.sub(r'\n\s*composeOptions\s*\{[^}]*\}', '', app_text)
+          if "material-icons-extended" not in app_text:
+              m4 = re.search(r'(?m)^dependencies\s*\{\s*\n', app_text)
+              line = '    implementation("androidx.compose.material:material-icons-extended")\n'
+              app_text = app_text[:m4.end()] + line + app_text[m4.end():]
           app.write_text(app_text)
           print("=== root build.gradle.kts ===")
           print(root.read_text())
